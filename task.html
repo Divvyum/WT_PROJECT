@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refined Task Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0f4f8, #c8d3e6); 
+            color: #4a4a4a;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(8px);
+            box-shadow: 8px 0 25px rgba(0,0,0,0.08);
+            padding: 30px 20px;
+            border-radius: 0 25px 25px 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .sidebar h2 {
+            color: #5b4f8c;
+            margin-bottom: 40px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar ul {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .sidebar ul li {
+            margin: 10px 0;
+        }
+
+        .sidebar ul li a {
+            text-decoration: none;
+            color: #4a4a4a;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 12px;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .sidebar ul li a:hover {
+            background: rgba(255, 255, 255, 0.8);
+            color: #3b306e;
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar ul li a i {
+            margin-right: 10px;
+            color: #6a62a0;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ff7e7e, #f9a3a3);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 126, 126, 0.3);
+            transition: 0.3s;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .task-form-container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 8px 8px 25px rgba(0,0,0,0.05), -8px -8px 25px rgba(255, 255, 255, 0.9);
+            max-width: 650px;
+            margin: auto;
+            border: 1px solid #e0e6ed;
+        }
+
+        .task-form-container h2 {
+            text-align: center;
+            color: #5b4f8c;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        select, textarea, input[type="date"], input[type="time"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #dcdcdc;
+            margin-bottom: 15px;
+            resize: vertical;
+            background: #f8faff;
+            font-size: 0.95em;
+            transition: border-color 0.2s;
+        }
+        select:focus, textarea:focus, input[type="date"]:focus, input[type="time"]:focus {
+            border-color: #6a62a0;
+            box-shadow: 0 0 0 3px rgba(106, 98, 160, 0.2);
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #8e7cc3, #5b4f8c);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+
+        button[type="submit"]:hover {
+            transform: scale(1.01);
+            background: linear-gradient(45deg, #7d6bb8, #4a4070);
+            box-shadow: 0 4px 12px rgba(91, 79, 140, 0.3);
+        }
+        button[type="submit"] i {
+            margin-right: 8px;
+        }
+        
+        /* DARK MODE STYLES */
+        body.dark-mode {
+            background: linear-gradient(135deg, #2c3e50, #34495e); 
+            color: #ecf0f1; 
+        }
+
+        body.dark-mode .sidebar {
+            background: rgba(44, 62, 80, 0.5); 
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 8px 0 25px rgba(0,0,0,0.3);
+        }
+
+        body.dark-mode .sidebar h2 {
+            color: #7d9fb2;
+            text-shadow: none;
+        }
+
+        body.dark-mode .sidebar ul li a {
+            background: rgba(52, 73, 94, 0.6);
+            color: #ecf0f1;
+        }
+
+        body.dark-mode .sidebar ul li a:hover {
+            background: rgba(52, 73, 94, 0.8);
+            color: #ecf0f1;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+        }
+
+        body.dark-mode .sidebar ul li a i {
+            color: #aebfd1;
+        }
+
+        body.dark-mode .task-form-container {
+            background: #34495e; 
+            box-shadow: 8px 8px 25px rgba(0,0,0,0.5), -8px -8px 25px rgba(52, 73, 94, 0.3);
+            border: 1px solid #4a627a;
+            color: #ecf0f1;
+        }
+
+        body.dark-mode .task-form-container h2 {
+            color: #aebfd1;
+        }
+        
+        body.dark-mode label {
+            color: #aebfd1;
+        }
+        
+        body.dark-mode select, body.dark-mode textarea, body.dark-mode input[type="date"], body.dark-mode input[type="time"] {
+            background: #2c3e50;
+            border-color: #4a627a;
+            color: #ecf0f1;
+        }
+        body.dark-mode select:focus, body.dark-mode textarea:focus, body.dark-mode input[type="date"]:focus, body.dark-mode input[type="time"]:focus {
+            border-color: #7d9fb2;
+            box-shadow: 0 0 0 3px rgba(125, 159, 178, 0.2);
+        }
+        
+        body.dark-mode button[type="submit"] {
+            background: linear-gradient(45deg, #aebfd1, #7d9fb2);
+            color: #2c3e50;
+        }
+
+        body.dark-mode button[type="submit"]:hover {
+            background: linear-gradient(45deg, #c0c6d1, #aebfd1);
+            box-shadow: 0 4px 10px rgba(174, 191, 209, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2><i class="fas fa-chalkboard-teacher"></i> Teacher Panel</h2>
+        <ul>
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="mail.html"><i class="fas fa-envelope"></i> Mail</a></li>
+            <li><a href="attendance.html"><i class="fas fa-chart-line"></i> Attendance</a></li>
+            <li><a href="task.html"><i class="fas fa-tasks"></i> Tasks</a></li>
+        </ul>
+        <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <div class="main-content">
+        <div class="task-form-container">
+            <h2><i class="fas fa-plus-circle"></i>New Task</h2>
+            
+            <form id="taskForm">
+                <label for="taskType">Priority Level:</label>
+                <select id="taskType" required>
+                    <option value="">-- Select Priority --</option>
+                    <option value="red">High Priority (Urgent)</option>
+                    <option value="green">Medium Priority (Important)</option>
+                    <option value="lavender">Low Priority (Not Urgent)</option>
+                </select>
+
+                <div class="input-group">
+                    <div>
+                        <label for="dueDate">Due Date:</label>
+                        <input type="date" id="dueDate" required>
+                    </div>
+                    <div>
+                        <label for="dueTime">Due Time:</label>
+                        <input type="time" id="dueTime" required>
+                    </div>
+                </div>
+
+                <label for="taskText">Task Description:</label>
+                <textarea id="taskText" placeholder="Write your task description here..." required></textarea>
+
+                <button type="submit"><i class="fas fa-save"></i> Save Task</button>
+            </form>
+        </div>
+    </div>
+
+<script>
+document.getElementById("taskForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const type = document.getElementById("taskType").value;
+    const text = document.getElementById("taskText").value.trim();
+    const dueDate = document.getElementById("dueDate").value;
+    const dueTime = document.getElementById("dueTime").value;
+
+    if (!type || !text || !dueDate || !dueTime) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    tasks.push({ 
+        type: type, 
+        text: text, 
+        color: type, 
+        dueDate: dueDate,
+        dueTime: dueTime,
+        reminderDismissed: false 
+    });
+
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+
+    alert("✅ Task saved successfully! Check dashboard.");
+    document.getElementById("taskForm").reset();
+});
+
+function loadDarkMode() {
+    if (localStorage.getItem('darkMode') === 'enabled') {
+        document.body.classList.add('dark-mode');
+    }
+}
+
+function logout() {
+    alert("Logging out...");
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("darkMode"); 
+    window.location.href = "index.html"; 
+}
+
+window.onload = loadDarkMode;
+</script>
+
+</body>
+</html>

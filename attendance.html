@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refined Attendance Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0f4f8, #c8d3e6); 
+            color: #4a4a4a;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(8px);
+            box-shadow: 8px 0 25px rgba(0,0,0,0.08);
+            padding: 30px 20px;
+            border-radius: 0 25px 25px 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .sidebar h2 {
+            color: #5b4f8c;
+            margin-bottom: 40px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar ul {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .sidebar ul li {
+            margin: 10px 0;
+        }
+
+        .sidebar ul li a {
+            text-decoration: none;
+            color: #4a4a4a;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 12px;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .sidebar ul li a:hover {
+            background: rgba(255, 255, 255, 0.8);
+            color: #3b306e;
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar ul li a i {
+            margin-right: 10px;
+            color: #6a62a0;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ff7e7e, #f9a3a3);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 126, 126, 0.3);
+            transition: 0.3s;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .top-section {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr; 
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .download-section, .form-section, .attendance-container {
+            background: #ffffff; 
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 8px 8px 25px rgba(0,0,0,0.05), -8px -8px 25px rgba(255, 255, 255, 0.9);
+            border: 1px solid #e0e6ed;
+        }
+
+        .download-section h3,
+        .form-section h2,
+        .attendance-container h3 {
+            color: #5b4f8c;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        .download-section h3 i,
+        .form-section h2 i,
+        .attendance-container h3 i {
+            margin-right: 8px;
+            color: #7d73c2;
+        }
+
+        label {
+            display: block;
+            margin: 8px 0 5px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        select, input[type="date"], input[type="time"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border: 1px solid #dcdcdc;
+            background: #f8faff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #8e7cc3, #5b4f8c); 
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.01);
+            background: linear-gradient(45deg, #7d6bb8, #4a4070);
+            box-shadow: 0 4px 10px rgba(91, 79, 140, 0.3);
+        }
+        button i {
+            margin-right: 5px;
+        }
+
+        .attendance-container {
+            max-height: 550px; 
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate; 
+            border-spacing: 0;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #e0e6ed;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #6a62a0; 
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        tr:nth-child(even) {
+            background: #f8faff;
+        }
+        tr:nth-child(odd) {
+            background: #ffffff;
+        }
+
+        .radio-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .radio-label {
+            display: inline-block;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #dcdcdc;
+            transition: all 0.2s;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        input[type="radio"] {
+            display: none; 
+        }
+
+        input[type="radio"]:checked + .radio-label.present {
+            background: #e0ffe0; 
+            border-color: #4d994d;
+            color: #3b306e;
+            box-shadow: 0 0 5px rgba(77, 153, 77, 0.3);
+        }
+
+        input[type="radio"]:checked + .radio-label.absent {
+            background: #ffe0e0; 
+            border-color: #cc4d4d;
+            color: #3b306e;
+            box-shadow: 0 0 5px rgba(204, 77, 77, 0.3);
+        }
+
+        .attendance-container {
+            display: none; 
+        }
+
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4); 
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            width: 80%;
+            max-width: 900px;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-content h3 {
+            color: #5b4f8c;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e6ed;
+            padding-bottom: 10px;
+        }
+
+        .close-btn {
+            color: #ff7e7e;
+            font-size: 1.5em;
+            font-weight: bold;
+            background: none;
+            border: none;
+            float: right;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: #cc0000;
+        }
+        
+        .report-table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+            border: 1px solid #e0e6ed;
+            border-radius: 10px;
+        }
+        
+        .report-table-container table {
+            margin-top: 0;
+            width: 100%;
+        }
+
+        .report-table-container th {
+            font-size: 0.9em;
+            background: #5b4f8c; 
+            color: white;
+        }
+        
+        /* DARK MODE STYLES */
+        body.dark-mode {
+            background: linear-gradient(135deg, #2c3e50, #34495e); 
+            color: #ecf0f1; 
+        }
+
+        body.dark-mode .sidebar {
+            background: rgba(44, 62, 80, 0.5); 
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 8px 0 25px rgba(0,0,0,0.3);
+        }
+
+        body.dark-mode .sidebar h2 {
+            color: #7d9fb2;
+            text-shadow: none;
+        }
+
+        body.dark-mode .sidebar ul li a {
+            background: rgba(52, 73, 94, 0.6);
+            color: #ecf0f1;
+        }
+
+        body.dark-mode .sidebar ul li a:hover {
+            background: rgba(52, 73, 94, 0.8);
+            color: #ecf0f1;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+        }
+
+        body.dark-mode .sidebar ul li a i {
+            color: #aebfd1;
+        }
+        
+        body.dark-mode .download-section, 
+        body.dark-mode .form-section, 
+        body.dark-mode .attendance-container {
+            background: #34495e; 
+            box-shadow: 8px 8px 25px rgba(0,0,0,0.5), -8px -8px 25px rgba(52, 73, 94, 0.3);
+            border: 1px solid #4a627a;
+            color: #ecf0f1;
+        }
+
+        body.dark-mode .download-section h3,
+        body.dark-mode .form-section h2,
+        body.dark-mode .attendance-container h3,
+        body.dark-mode .modal-content h3 {
+            color: #aebfd1;
+        }
+        body.dark-mode .download-section h3 i,
+        body.dark-mode .form-section h2 i,
+        body.dark-mode .attendance-container h3 i {
+            color: #aebfd1;
+        }
+        
+        body.dark-mode label {
+            color: #aebfd1;
+        }
+        
+        body.dark-mode select, body.dark-mode input[type="date"], body.dark-mode input[type="time"] {
+            background: #2c3e50;
+            border-color: #4a627a;
+            color: #ecf0f1;
+        }
+        body.dark-mode select:focus, body.dark-mode input[type="date"]:focus, body.dark-mode input[type="time"]:focus {
+            border-color: #7d9fb2;
+            box-shadow: 0 0 0 3px rgba(125, 159, 178, 0.2);
+        }
+
+        body.dark-mode button {
+            background: linear-gradient(45deg, #aebfd1, #7d9fb2);
+            color: #2c3e50;
+        }
+
+        body.dark-mode button:hover {
+            background: linear-gradient(45deg, #c0c6d1, #aebfd1);
+            box-shadow: 0 4px 10px rgba(174, 191, 209, 0.3);
+        }
+        
+        body.dark-mode th {
+            background: #7d9fb2; 
+            color: #2c3e50;
+            border-color: #5a748c;
+        }
+        
+        body.dark-mode tr:nth-child(even) {
+            background: #4a627a;
+        }
+        body.dark-mode tr:nth-child(odd) {
+            background: #34495e;
+        }
+
+        body.dark-mode td {
+            border-color: #5a748c;
+        }
+        
+        body.dark-mode .radio-label {
+            border-color: #4a627a;
+        }
+
+        body.dark-mode input[type="radio"]:checked + .radio-label.present {
+            background: #4a627a; 
+            border-color: #539d89;
+            color: #74b4a0;
+            box-shadow: 0 0 5px rgba(83, 157, 137, 0.3);
+        }
+
+        body.dark-mode input[type="radio"]:checked + .radio-label.absent {
+            background: #5a3c3c; 
+            border-color: #ff8a8a;
+            color: #ff8a8a;
+            box-shadow: 0 0 5px rgba(255, 138, 138, 0.3);
+        }
+        
+        body.dark-mode .modal-content {
+            background: #34495e;
+        }
+        
+        body.dark-mode .report-table-container th {
+            background: #7d9fb2; 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2><i class="fas fa-chalkboard-teacher"></i> Teacher Panel</h2>
+        <ul>
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="mail.html"><i class="fas fa-envelope"></i> Mail</a></li>
+            <li><a href="attendance.html"><i class="fas fa-chart-line"></i> Attendance</a></li>
+            <li><a href="task.html"><i class="fas fa-tasks"></i> Tasks</a></li>
+        </ul>
+        <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <div class="main-content">
+
+        <div class="top-section">
+            <div class="download-section">
+                <h3><i class="fas fa-file-excel"></i> Report Filters</h3>
+                
+                <label>Report Semester:</label>
+                <select id="reportSemester">
+                    <option value="">-- All Semesters --</option>
+                    <option>Sem 3</option>
+                    <option>Sem 4</option>
+                    <option>Sem 5</option>
+                    <option>Sem 6</option>
+                    <option>Sem 7</option>
+                    <option>Sem 8</option>
+                </select>
+
+                <label>Report Division:</label>
+                <select id="reportDivision">
+                    <option value="">-- All Divisions --</option>
+                    <option>A</option>
+                    <option>B</option>
+                    <option>C</option>
+                </select>
+                
+                <label>Report Subject:</label>
+                <select id="reportSubject">
+                    <option value="">-- All Subjects --</option>
+                    <option>DS</option>
+                    <option>OS</option>
+                    <option>MPC</option>
+                    <option>JAVA</option>
+                </select>
+                
+                <label for="reportType">Select Report Type:</label>
+                <select id="reportType">
+                    <option value="detailed">Detailed (Roll No Wise)</option>
+                    <option value="summary">Summary (Count Wise )</option>
+                </select>
+                
+                <label for="reportDate">Report Date (Optional filter):</label>
+                <input type="date" id="reportDate" title="Filter records for a specific date.">
+                
+                <button onclick="downloadReport()"><i class="fas fa-download"></i> Get Report</button>
+            </div>
+
+            <div class="form-section">
+                <h2><i class="fas fa-user-check"></i> Attendance Session Setup</h2>
+                
+                <label>Semester:</label>
+                <select id="semester">
+                    <option>Sem 3</option>
+                    <option>Sem 4</option>
+                    <option>Sem 5</option>
+                    <option>Sem 6</option>
+                    <option>Sem 7</option>
+                    <option>Sem 8</option>
+                </select>
+
+                <label>Department (Branch):</label>
+                <select id="branch">
+                    <option>Computer</option>
+                    <option>IT</option>
+                    <option>EXTC</option>
+                    <option>Mechanical</option>
+                </select>
+                
+                <label>Subject:</label>
+                <select id="subject">
+                    <option>DS</option>
+                    <option>OS</option>
+                    <option>MPC</option>
+                    <option>JAVA</option>
+                </select>
+                
+                <label>Division:</label>
+                <select id="division">
+                    <option>A</option>
+                    <option>B</option>
+                    <option>C</option>
+                </select>
+                
+                <label>Date of Lecture:</label>
+                <input type="date" id="lectureDate" required>
+                
+                <label>Time of Lecture:</label>
+                <input type="time" id="lectureTime" required>
+
+                <button onclick="loadStudents()"><i class="fas fa-users"></i> Load Students (60)</button>
+            </div>
+        </div>
+
+        <div class="attendance-container" id="attendanceContainer">
+            <h3><i class="fas fa-clipboard-list"></i> Mark Attendance</h3>
+            <form id="attendanceForm">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll No</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentList"></tbody>
+                </table>
+                <button type="submit"><i class="fas fa-save"></i> Submit Attendance</button>
+            </form>
+        </div>
+
+    </div>
+
+    <div id="summaryModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('summaryModal')">&times;</button>
+            <h3><i class="fas fa-info-circle"></i> Summary Report Preview</h3>
+            <div class="report-table-container">
+                <table id="summaryTable">
+                    </table>
+            </div>
+            <button style="margin-top: 20px; width: auto; padding: 10px 30px;" onclick="closeModal('summaryModal')">Close</button>
+        </div>
+    </div>
+
+<script>
+function loadStudents() {
+    const studentList = document.getElementById("studentList");
+    const lectureDate = document.getElementById("lectureDate").value;
+    const lectureTime = document.getElementById("lectureTime").value;
+
+    if (!lectureDate || !lectureTime) {
+        alert("Please select both the Date and Time of the lecture before loading students.");
+        return;
+    }
+
+    studentList.innerHTML = "";
+
+    for (let i = 1; i <= 60; i++) {
+        const row = `
+            <tr>
+                <td>${i}</td>
+                <td class="radio-container">
+                    <input type="radio" id="present${i}" name="student${i}" value="P" checked>
+                    <label for="present${i}" class="radio-label present">P</label>
+                    
+                    <input type="radio" id="absent${i}" name="student${i}" value="A">
+                    <label for="absent${i}" class="radio-label absent">A</label>
+                </td>
+            </tr>`;
+        studentList.innerHTML += row;
+    }
+
+    document.getElementById("attendanceContainer").style.display = "block";
+}
+
+document.getElementById("attendanceForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    
+    const semester = document.getElementById("semester").value;
+    const branch = document.getElementById("branch").value;
+    const subject = document.getElementById("subject").value;
+    const division = document.getElementById("division").value;
+    const date = document.getElementById("lectureDate").value;
+    const time = document.getElementById("lectureTime").value;
+
+    let records = [];
+    let presentCount = 0;
+    let absentCount = 0;
+
+    for (let i = 1; i <= 60; i++) {
+        let status = document.querySelector(`input[name="student${i}"]:checked`).value;
+        if (status === "P") {
+            presentCount++;
+        } else {
+            absentCount++;
+        }
+        records.push({ roll: i, status });
+    }
+    
+    const sessionData = {
+        key: `${date}-${branch}-${subject}-${division}`, 
+        date: date,
+        time: time,
+        semester: semester,
+        branch: branch,
+        subject: subject,
+        division: division,
+        total_students: 60,
+        present_count: presentCount,
+        absent_count: absentCount,
+        records: records 
+    };
+
+    let allAttendance = JSON.parse(localStorage.getItem("allAttendanceRecords")) || [];
+    
+    const existingIndex = allAttendance.findIndex(item => item.key === sessionData.key);
+
+    if (existingIndex !== -1) {
+        allAttendance[existingIndex] = sessionData;
+        alert(`✅ Attendance for ${subject} (${division}) on ${date} UPDATED successfully!`);
+    } else {
+        allAttendance.push(sessionData);
+        alert("✅ Attendance SAVED successfully!");
+    }
+    
+    localStorage.setItem("allAttendanceRecords", JSON.stringify(allAttendance));
+
+    document.getElementById("attendanceContainer").style.display = "none";
+    document.getElementById("attendanceForm").reset();
+});
+
+function closeModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+}
+
+function downloadReport() {
+    const reportType = document.getElementById("reportType").value;
+    const filterSemester = document.getElementById("reportSemester").value;
+    const filterDivision = document.getElementById("reportDivision").value;
+    const filterSubject = document.getElementById("reportSubject").value;
+    const filterDate = document.getElementById("reportDate").value;
+    
+    const allRecords = JSON.parse(localStorage.getItem("allAttendanceRecords")) || [];
+
+    if (allRecords.length === 0) {
+        alert("No attendance records found in local storage to download.");
+        return;
+    }
+    
+    let filteredRecords = allRecords.filter(record => {
+        let isMatch = true;
+        if (filterSemester && record.semester !== filterSemester) isMatch = false;
+        if (filterDivision && record.division !== filterDivision) isMatch = false;
+        if (filterSubject && record.subject !== filterSubject) isMatch = false;
+        if (filterDate && record.date !== filterDate) isMatch = false;
+        return isMatch;
+    });
+
+    if (filteredRecords.length === 0) {
+        alert("No records matched your filter criteria.");
+        return;
+    }
+
+    if (reportType === "summary") {
+        displaySummaryReport(filteredRecords);
+        return; 
+    } 
+    
+    if (reportType === "detailed") {
+        let csvContent = "data:text/csv;charset=utf-8,";
+        let filename = `Attendance_Detailed_${new Date().toISOString().slice(0, 10)}.csv`;
+
+        let headerRow = "Date,Time,Semester,Branch,Subject,Division";
+        const totalStudents = 60; 
+        for (let i = 1; i <= totalStudents; i++) {
+            headerRow += `,R${i}`;
+        }
+        csvContent += headerRow + "\r\n";
+
+        filteredRecords.forEach(record => {
+            let dataRow = [
+                record.date,
+                record.time,
+                record.semester,
+                record.branch,
+                record.subject,
+                record.division
+            ];
+            
+            const statusMap = {};
+            record.records.forEach(r => {
+                statusMap[r.roll] = r.status;
+            });
+
+            for (let i = 1; i <= totalStudents; i++) {
+                dataRow.push(statusMap[i] || "N/A"); 
+            }
+            
+            csvContent += dataRow.join(",") + "\r\n";
+        });
+        
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", filename);
+        
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        alert(`Detailed report download complete! Saved as ${filename}`);
+    }
+}
+
+
+function displaySummaryReport(records) {
+    const modal = document.getElementById('summaryModal');
+    const table = document.getElementById('summaryTable');
+    
+    let tableHTML = `
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Sub</th>
+                <th>Div</th>
+                <th>Total</th>
+                <th>Present</th>
+                <th>Absent</th>
+            </tr>
+        </thead>
+        <tbody>
+    `;
+
+    records.forEach(record => {
+        tableHTML += `
+            <tr>
+                <td>${record.date}</td>
+                <td>${record.time}</td>
+                <td>${record.subject}</td>
+                <td>${record.division}</td>
+                <td>${record.total_students}</td>
+                <td><span style="color: green; font-weight: bold;">${record.present_count}</span></td>
+                <td><span style="color: red; font-weight: bold;">${record.absent_count}</span></td>
+            </tr>
+        `;
+    });
+    
+    tableHTML += '</tbody>';
+    table.innerHTML = tableHTML;
+    
+    modal.style.display = 'flex'; 
+}
+
+function loadDarkMode() {
+    if (localStorage.getItem('darkMode') === 'enabled') {
+        document.body.classList.add('dark-mode');
+    }
+}
+
+function logout() {
+    alert("Logging out...");
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("darkMode"); 
+    window.location.href = "index.html";
+}
+
+window.onload = loadDarkMode;
+</script>
+
+</body>
+</html>

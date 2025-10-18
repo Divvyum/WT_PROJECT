@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refined Mailbox</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0f4f8, #c8d3e6); 
+            color: #4a4a4a;
+        }
+
+        .sidebar {
+            width: 280px; 
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(8px);
+            box-shadow: 8px 0 25px rgba(0,0,0,0.08);
+            padding: 30px 20px;
+            border-radius: 0 25px 25px 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .sidebar h2 {
+            color: #5b4f8c;
+            margin-bottom: 40px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar ul {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .sidebar ul li {
+            margin: 10px 0;
+        }
+
+        .sidebar ul li a {
+            text-decoration: none;
+            color: #4a4a4a;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 12px;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .sidebar ul li a:hover {
+            background: rgba(255, 255, 255, 0.8);
+            color: #3b306e;
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar ul li a i {
+            margin-right: 10px;
+            color: #6a62a0;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ff7e7e, #f9a3a3); 
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 126, 126, 0.3);
+            transition: 0.3s;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .main-content h2 {
+            color: #5b4f8c;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        form {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 8px 8px 25px rgba(0,0,0,0.05), -8px -8px 25px rgba(255, 255, 255, 0.9);
+            border: 1px solid #e0e6ed;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        form label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        form input:not([type="button"]), 
+        form select, 
+        form textarea {
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #dcdcdc;
+            outline: none;
+            background: #f8faff;
+            transition: border-color 0.2s;
+        }
+        form input:focus, form select:focus, form textarea:focus {
+            border-color: #6a62a0;
+            box-shadow: 0 0 0 3px rgba(106, 98, 160, 0.2);
+        }
+
+        form button, .sent-mail-box button {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #8e7cc3, #5b4f8c); 
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        form button:hover, .sent-mail-box button:hover {
+            transform: scale(1.01);
+            background: linear-gradient(45deg, #7d6bb8, #4a4070);
+            box-shadow: 0 4px 10px rgba(91, 79, 140, 0.3);
+        }
+
+        #previewBox {
+            margin-top: 30px;
+            background: #f8faff; 
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 4px 4px 15px rgba(0,0,0,0.1);
+        }
+        #previewBox h3 {
+            color: #5b4f8c;
+            margin-bottom: 15px;
+        }
+        #previewBox button {
+            margin-top: 20px;
+        }
+
+        .sent-mails {
+            margin-top: 40px;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 8px 8px 25px rgba(0,0,0,0.05), -8px -8px 25px rgba(255, 255, 255, 0.9);
+            border: 1px solid #e0e6ed;
+        }
+
+        .sent-mails h2 {
+            color: #5b4f8c;
+            margin-bottom: 20px;
+        }
+
+        .sent-mail-box {
+            background: #f5f8fc;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            box-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+            border-left: 5px solid #a7e0fd; 
+        }
+        .sent-mail-box p {
+            line-height: 1.6;
+        }
+
+        .sent-mail-box button {
+            margin-top: 10px;
+            padding: 8px 12px;
+            font-size: 0.9em;
+            width: auto;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 600px;
+            max-width: 90%;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+        }
+        .modal-content h3 {
+            margin-top: 0;
+        }
+        .close-btn {
+            background: #ff7e7e;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            float: right;
+            transition: 0.2s;
+        }
+        .close-btn:hover {
+            background: #cc0000;
+        }
+        
+        /* DARK MODE STYLES */
+        body.dark-mode {
+            background: linear-gradient(135deg, #2c3e50, #34495e); 
+            color: #ecf0f1; 
+        }
+
+        body.dark-mode .sidebar {
+            background: rgba(44, 62, 80, 0.5); 
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 8px 0 25px rgba(0,0,0,0.3);
+        }
+
+        body.dark-mode .sidebar h2 {
+            color: #7d9fb2;
+            text-shadow: none;
+        }
+
+        body.dark-mode .sidebar ul li a {
+            background: rgba(52, 73, 94, 0.6);
+            color: #ecf0f1;
+        }
+
+        body.dark-mode .sidebar ul li a:hover {
+            background: rgba(52, 73, 94, 0.8);
+            color: #ecf0f1;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+        }
+
+        body.dark-mode .sidebar ul li a i {
+            color: #aebfd1;
+        }
+        
+        body.dark-mode .main-content h2, body.dark-mode .main-content h3 {
+            color: #aebfd1;
+        }
+        
+        body.dark-mode form, 
+        body.dark-mode .sent-mails, 
+        body.dark-mode .task-form-container,
+        body.dark-mode .download-section, 
+        body.dark-mode .form-section, 
+        body.dark-mode .attendance-container {
+            background: #34495e; 
+            box-shadow: 8px 8px 25px rgba(0,0,0,0.5), -8px -8px 25px rgba(52, 73, 94, 0.3);
+            border: 1px solid #4a627a;
+            color: #ecf0f1;
+        }
+        
+        body.dark-mode form label {
+            color: #aebfd1;
+        }
+        
+        body.dark-mode input:not([type="button"]), 
+        body.dark-mode select, 
+        body.dark-mode textarea {
+            background: #2c3e50;
+            border-color: #4a627a;
+            color: #ecf0f1;
+        }
+        body.dark-mode input:focus, body.dark-mode select:focus, body.dark-mode textarea:focus {
+            border-color: #7d9fb2;
+            box-shadow: 0 0 0 3px rgba(125, 159, 178, 0.2);
+        }
+
+        body.dark-mode form button, body.dark-mode .sent-mail-box button, body.dark-mode button {
+            background: linear-gradient(45deg, #aebfd1, #7d9fb2);
+            color: #2c3e50;
+        }
+        body.dark-mode form button:hover, body.dark-mode .sent-mail-box button:hover, body.dark-mode button:hover {
+            background: linear-gradient(45deg, #c0c6d1, #aebfd1);
+            box-shadow: 0 4px 10px rgba(174, 191, 209, 0.3);
+        }
+        
+        body.dark-mode #previewBox { background: #4a627a; }
+        body.dark-mode #previewBox h3 { color: #aebfd1; }
+        body.dark-mode .sent-mail-box { background: #4a627a; border-left: 5px solid #7d9fb2; }
+        body.dark-mode .modal-content { background: #34495e; color: #ecf0f1; }
+        body.dark-mode .close-btn { color: #ecf0f1; background: #cc4d4d; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2><i class="fas fa-chalkboard-teacher"></i> Teacher Panel</h2>
+        <ul>
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="mail.html"><i class="fas fa-envelope"></i> Mail</a></li>
+            <li><a href="attendance.html"><i class="fas fa-chart-line"></i> Attendance</a></li>
+            <li><a href="task.html"><i class="fas fa-tasks"></i> Tasks</a></li>
+        </ul>
+        <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <div class="main-content">
+        <h2><i class="fas fa-feather-alt"></i> Compose Mail</h2>
+
+        <form id="mailForm">
+            <label>Sender Email</label>
+            <input type="email" value="abc@gmail.com" disabled>
+
+            <label for="receiver">Receiver Email</label>
+            <input type="email" id="receiver" placeholder="Enter receiver email" required>
+
+            <label for="subject">Select Mail Type</label>
+            <select id="subject" required>
+                <option value="">-- Select Mail Type --</option>
+                <optgroup label="Leave Requests">
+                    <option value="paidLeave">Paid Leave Request</option>
+                    <option value="sickLeave">Sick Leave Notification</option>
+                    <option value="workFromHome">Work From Home Request</option>
+                </optgroup>
+                <optgroup label="Academic & Admin">
+                    <option value="projectProposal">Project Proposal Submission</option>
+                    <option value="syllabusRevision">Syllabus Revision Feedback</option>
+                    <option value="internalMarksSubmission">Internal Marks Submission</option>
+                    <option value="mentorshipMeeting">Mentorship Meeting Schedule</option>
+                    <option value="feedbackRequest">Student Feedback Request</option>
+                    <option value="labIssue">Lab Equipment Issue Report</option>
+                </optgroup>
+            </select>
+
+            <div id="extraFields"></div>
+
+            <button type="button" onclick="loadPreview()"><i class="fas fa-eye"></i> Load Preview</button>
+        </form>
+
+        <div id="previewBox" style="display:none;">
+            <h3><i class="fas fa-scroll"></i> Preview Content</h3>
+            <p id="previewContent"></p>
+            <button onclick="sendMail()"><i class="fas fa-paper-plane"></i> Send Mail</button>
+        </div>
+
+        <div class="sent-mails">
+            <h2><i class="fas fa-inbox"></i> Sent Mails</h2>
+            <div id="sentMailsList"></div>
+        </div>
+    </div>
+
+    <div id="mailModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            <h3><i class="fas fa-mail-bulk"></i> Full Mail Content</h3>
+            <div id="fullMailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        function logout() {
+            alert("Logging out...");
+            localStorage.removeItem("isLoggedIn");
+            localStorage.removeItem("darkMode"); 
+            window.location.href = "index.html";
+        }
+
+        const subjectDropdown = document.getElementById("subject");
+        const extraFields = document.getElementById("extraFields");
+
+        subjectDropdown.addEventListener("change", function() {
+            const subject = this.value;
+            extraFields.innerHTML = ""; 
+
+            if (subject === "paidLeave") {
+                extraFields.innerHTML = `
+                    <label>To</label>
+                    <input type="text" id="toPerson" placeholder="Sir/Madam" required>
+                    <label>Reason for Leave</label>
+                    <textarea id="reason" required></textarea>
+                    <label>Number of Days</label>
+                    <input type="number" id="days" min="1" max="30" required>
+                `;
+            } else if (subject === "sickLeave") {
+                extraFields.innerHTML = `
+                    <label>To</label>
+                    <input type="text" id="toPerson" placeholder="Sir/Madam" required>
+                    <label>Medical Reason</label>
+                    <textarea id="reason" required></textarea>
+                    <label>Doctor's Advice (Optional)</label>
+                    <input type="text" id="doctor">
+                `;
+            } else if (subject === "workFromHome") {
+                extraFields.innerHTML = `
+                    <label>To</label>
+                    <input type="text" id="toPerson" placeholder="Sir/Madam" required>
+                    <label>Reason for WFH</label>
+                    <textarea id="reason" required></textarea>
+                    <label>Date</label>
+                    <input type="date" id="date" required>
+                `;
+            } 
+            else if (subject === "projectProposal") {
+                extraFields.innerHTML = `
+                    <label>Project Title</label>
+                    <input type="text" id="projectTitle" required>
+                    <label>Target Audience/Class</label>
+                    <input type="text" id="targetClass" required>
+                    <label>Detailed Summary/Objective</label>
+                    <textarea id="summary" required></textarea>
+                `;
+            } else if (subject === "syllabusRevision") {
+                extraFields.innerHTML = `
+                    <label>Subject/Course Name</label>
+                    <input type="text" id="courseName" required>
+                    <label>Proposed Changes</label>
+                    <textarea id="changes" required></textarea>
+                    <label>Justification</label>
+                    <textarea id="justification" required></textarea>
+                `;
+            } else if (subject === "internalMarksSubmission") {
+                extraFields.innerHTML = `
+                    <label>Course Name</label>
+                    <input type="text" id="courseName" required>
+                    <label>Assessment Type (e.g., Midterm, Oral)</label>
+                    <input type="text" id="assessmentType" required>
+                    <label>Total Students/Batch Size</label>
+                    <input type="number" id="batchSize" required>
+                `;
+            } else if (subject === "mentorshipMeeting") {
+                extraFields.innerHTML = `
+                    <label>Student/Group Name</label>
+                    <input type="text" id="studentName" required>
+                    <label>Meeting Topic</label>
+                    <input type="text" id="topic" required>
+                    <label>Proposed Date & Time</label>
+                    <input type="datetime-local" id="dateTime" required>
+                `;
+            } else if (subject === "feedbackRequest") {
+                extraFields.innerHTML = `
+                    <label>Course Name</label>
+                    <input type="text" id="courseName" required>
+                    <label>Specific Area for Feedback</label>
+                    <textarea id="feedbackArea" required></textarea>
+                    <label>Deadline (Optional)</label>
+                    <input type="date" id="deadline">
+                `;
+            } else if (subject === "labIssue") {
+                extraFields.innerHTML = `
+                    <label>Lab Name/Number</label>
+                    <input type="text" id="labName" required>
+                    <label>Equipment/Software Name</label>
+                    <input type="text" id="equipmentName" required>
+                    <label>Description of Issue</label>
+                    <textarea id="issueDesc" required></textarea>
+                `;
+            }
+        });
+
+        function loadPreview() {
+            const subject = subjectDropdown.value;
+            const receiver = document.getElementById("receiver").value;
+            const previewContent = document.getElementById("previewContent");
+            let previewText = "";
+
+            if (!subject || !receiver) {
+                alert("Please fill the receiver and select a mail type.");
+                return;
+            }
+
+            if (subject === "paidLeave") {
+                const to = document.getElementById("toPerson").value;
+                const reason = document.getElementById("reason").value;
+                const days = document.getElementById("days").value;
+                previewText = `
+                    To: ${to}<br><br>
+                    Subject: Request for Paid Leave<br><br>
+                    Dear ${to},<br>
+                    I would like to request a paid leave for ${days} day(s).<br>
+                    Reason: ${reason}<br><br>
+                    Regards,<br>
+                    abc@gmail.com
+                `;
+            } else if (subject === "sickLeave") {
+                const to = document.getElementById("toPerson").value;
+                const reason = document.getElementById("reason").value;
+                const doctor = document.getElementById("doctor").value;
+                previewText = `
+                    To: ${to}<br><br>
+                    Subject: Request for Sick Leave<br><br>
+                    Dear ${to},<br>
+                    I am unwell and unable to attend work.<br>
+                    Reason: ${reason}<br>
+                    Doctor's Advice: ${doctor || "N/A"}<br><br>
+                    Regards,<br>
+                    abc@gmail.com
+                `;
+            } else if (subject === "workFromHome") {
+                const to = document.getElementById("toPerson").value;
+                const reason = document.getElementById("reason").value;
+                const date = document.getElementById("date").value;
+                previewText = `
+                    To: ${to}<br><br>
+                    Subject: Work From Home Request<br><br>
+                    Dear ${to},<br>
+                    I would like to request permission to work from home on ${date}.<br>
+                    Reason: ${reason}<br><br>
+                    Regards,<br>
+                    abc@gmail.com
+                `;
+            } 
+            else if (subject === "projectProposal") {
+                const title = document.getElementById("projectTitle").value;
+                const targetClass = document.getElementById("targetClass").value;
+                const summary = document.getElementById("summary").value;
+                previewText = `
+                    To: Management/HOD<br><br>
+                    Subject: Project Proposal: ${title}<br><br>
+                    Dear Sir/Madam,<br>
+                    I propose a new project titled "${title}" for the ${targetClass} students.<br>
+                    Objective/Summary: ${summary}<br>
+                    Kindly review and approve.<br><br>
+                    Regards,<br>
+                    abc@gmail.com
+                `;
+            } else if (subject === "syllabusRevision") {
+                const courseName = document.getElementById("courseName").value;
+                const changes = document.getElementById("changes").value;
+                const justification = document.getElementById("justification").value;
+                previewText = `
+                    To: HOD/Committee<br><br>
+                    Subject: Feedback and Proposed Changes for ${courseName} Syllabus<br><br>
+                    Dear Team,<br>
+                    I suggest the following revisions for ${courseName}:<br>
+                    Proposed Changes: ${changes}<br>
+                    Justification: ${justification}<br><br>
+                    Regards,<br>
+                    abc@gmail.com
+                `;
+            } else if (subject === "internalMarksSubmission") {
+                const courseName = document.getElementById("courseName").value;
+                const assessmentType = document.getElementById("assessmentType").value;
+                const batchSize = document.getElementById("batchSize").value;
+                previewText = `
+                    To: Administration<br><br>
+                    Subject: Internal Marks Submission - ${courseName} (${assessmentType})<br><br>
+                    Dear Admin,<br>
+                    The internal marks for the course ${courseName} (${assessmentType}) for a batch size of ${batchSize} students have been calculated and are ready for submission.<br>
+                    Please advise on the next steps.<br><br>
+                    Regards,<br>
+                    abc@gmail.com
+                `;
+            } else if (subject === "mentorshipMeeting") {
+                const studentName = document.getElementById("studentName").value;
+                const topic = document.getElementById("topic").value;
+                const dateTime = document.getElementById("dateTime").value;
+                previewText = `
+                    To: ${studentName}<br><br>
+                    Subject: Mentorship Meeting Invitation<br><br>
+                    Dear ${studentName},<br>
+                    Please attend a mentorship meeting to discuss "${topic}".<br>
+                    Proposed Date/Time: ${dateTime}<br>
+                    Location: Faculty Cabin (or as specified)<br><br>
+                    Regards,<br>
+                    abc@gmail.com
+                `;
+            } else if (subject === "feedbackRequest") {
+                const courseName = document.getElementById("courseName").value;
+                const feedbackArea = document.getElementById("feedbackArea").value;
+                const deadline = document.getElementById("deadline").value;
+                previewText = `
+                    To: Students/Receiver<br><br>
+                    Subject: Request for Course Feedback on ${courseName}<br><br>
+                    Dear Students,<br>
+                    Your honest feedback on ${courseName} is valuable, specifically regarding: ${feedbackArea}.<br>
+                    Please submit your responses by: ${deadline || "ASAP"}.<br><br>
+                    Regards,<br>
+                    abc@gmail.com
+                `;
+            } else if (subject === "labIssue") {
+                const labName = document.getElementById("labName").value;
+                const equipmentName = document.getElementById("equipmentName").value;
+                const issueDesc = document.getElementById("issueDesc").value;
+                previewText = `
+                    To: Lab Technician<br><br>
+                    Subject: URGENT: Equipment Issue in ${labName}<br><br>
+                    Dear Technician,<br>
+                    Please address an issue with ${equipmentName} in ${labName}.<br>
+                    Description of Issue: ${issueDesc}<br>
+                    This is impacting practical sessions.<br><br>
+                    Regards,<br>
+                    abc@gmail.com
+                `;
+            }
+
+            if (previewText !== "") {
+                previewContent.innerHTML = previewText;
+                document.getElementById("previewBox").style.display = "block";
+            }
+        }
+
+        function sendMail() {
+            const receiver = document.getElementById("receiver").value;
+            const subject = subjectDropdown.value;
+            const content = document.getElementById("previewContent").innerHTML;
+
+            const mails = JSON.parse(localStorage.getItem("mails")) || [];
+            mails.push({ 
+                sender: "abc@gmail.com", 
+                receiver, 
+                subject, 
+                content, 
+                date: new Date().toLocaleString() 
+            });
+
+            localStorage.setItem("mails", JSON.stringify(mails));
+            alert("Mail sent successfully!");
+            document.getElementById("mailForm").reset();
+            document.getElementById("previewBox").style.display = "none";
+            document.getElementById("extraFields").innerHTML = "";
+            loadSentMails(); 
+        }
+
+        function loadSentMails() {
+            const mails = JSON.parse(localStorage.getItem("mails")) || [];
+            const container = document.getElementById("sentMailsList");
+
+            if (mails.length === 0) {
+                container.innerHTML = "<p>No sent mails yet.</p>";
+                return;
+            }
+
+            container.innerHTML = "";
+            mails.forEach((mail, index) => {
+                const box = document.createElement("div");
+                box.classList.add("sent-mail-box");
+                box.innerHTML = `
+                    <p><strong>From:</strong> ${mail.sender}</p>
+                    <p><strong>To:</strong> ${mail.receiver}</p>
+                    <p><strong>Subject:</strong> ${mail.subject}</p>
+                    <p><em>Sent on: ${mail.date}</em></p>
+                    <button onclick="viewMail(${index})"><i class="fas fa-search"></i> View Full Mail</button>
+                `;
+                container.appendChild(box);
+            });
+        }
+
+        function viewMail(index) {
+            const mails = JSON.parse(localStorage.getItem("mails")) || [];
+            const mail = mails[index];
+            document.getElementById("fullMailContent").innerHTML = mail.content;
+            document.getElementById("mailModal").style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById("mailModal").style.display = "none";
+        }
+        
+        function loadDarkMode() {
+            if (localStorage.getItem('darkMode') === 'enabled') {
+                document.body.classList.add('dark-mode');
+            }
+        }
+
+        window.onload = function() {
+            loadDarkMode(); 
+            loadSentMails();
+        };
+    </script>
+</body>
+</html>

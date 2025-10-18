@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refined Teacher Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f0f4f8, #c8d3e6); 
+            color: #4a4a4a; 
+        }
+
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(8px);
+            box-shadow: 8px 0 25px rgba(0,0,0,0.08);
+            padding: 30px 20px;
+            border-radius: 0 25px 25px 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .sidebar h2 {
+            color: #5b4f8c;
+            margin-bottom: 40px;
+            font-weight: 600;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar ul {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .sidebar ul li {
+            margin: 10px 0;
+        }
+
+        .sidebar ul li a {
+            text-decoration: none;
+            color: #4a4a4a;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-radius: 12px;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        .sidebar ul li a:hover {
+            background: rgba(255, 255, 255, 0.8);
+            color: #3b306e;
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar ul li a i {
+            margin-right: 10px;
+            color: #6a62a0;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ff7e7e, #f9a3a3);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 126, 126, 0.3);
+            transition: 0.3s;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 40px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .main-task-area {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .card, .notes, .timetable {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 8px 8px 25px rgba(0,0,0,0.05), -8px -8px 25px rgba(255, 255, 255, 0.9);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #e0e6ed;
+        }
+
+        .card:hover, .notes:hover, .timetable:hover {
+            transform: translateY(-3px);
+            box-shadow: 12px 12px 35px rgba(0,0,0,0.08), -12px -12px 35px rgba(255, 255, 255, 0.95);
+        }
+
+        .card h3, .notes h3, .timetable h3 {
+            color: #5b4f8c;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+        }
+        .card h3 i, .notes h3 i, .timetable h3 i {
+             margin-right: 10px;
+             color: #7d73c2;
+        }
+
+        #newsCard {
+            background: linear-gradient(135deg, #a7e0fd 0%, #d8f5ff 100%);
+            color: #3a3a3a;
+        }
+        #newsCard h3 { color: #3a3a3a; }
+        #newsHeadlines { max-height: 180px; overflow-y: auto; }
+        #newsHeadlines ul { list-style: none; padding-left: 0; }
+        #newsHeadlines li { padding: 8px 0; font-size: 0.9em; border-bottom: 1px solid rgba(0, 0, 0, 0.1); cursor: pointer; display: flex; align-items: flex-start; }
+        #newsHeadlines li i { margin-right: 8px; margin-top: 4px; font-size: 0.7em; color: #5b4f8c; }
+        #newsHeadlines li:last-child { border-bottom: none; }
+        #newsHeadlines li:hover { font-weight: 600; color: #2a2a2a; }
+
+        #quoteCard {
+            background: linear-gradient(135deg, #ffe0b3 0%, #ffeedd 100%);
+            color: #4a4a4a;
+        }
+        #quoteCard h3 { color: #4a4a4a; }
+        #quoteCard p { font-style: italic; line-height: 1.6; margin-bottom: 5px; color: #6a6a6a; }
+        #quoteContent small { display: block; text-align: right; font-weight: 500; color: #7a7a7a; }
+
+        #dateTimeCard {
+            background: linear-gradient(135deg, #d4f7d4, #eafbe1);
+            color: #3a3a3a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+        #dateTimeCard h3 { color: #3a3a3a; margin-bottom: 20px; }
+        #currentTime { font-size: 3em; font-weight: 700; color: #3b306e; margin-bottom: 5px; }
+        #currentDate { font-size: 1.1em; font-weight: 500; color: #5b4f8c; }
+
+        .timetable-entry {
+            background: #f8faff;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            box-shadow: inset 2px 2px 6px #e0e6ed, inset -2px -2px 6px #ffffff;
+            overflow: hidden; 
+            height: 50px; 
+            transition: height 0.3s ease-out, background 0.2s;
+            border: 1px solid #eef2f7;
+            cursor: pointer;
+        }
+
+        .timetable-entry:hover {
+            background: #e9eff5;
+            height: 75px; 
+        }
+        
+        .timetable-entry-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            transition: transform 0.3s ease-out;
+        }
+        
+        .timetable-entry:hover .timetable-entry-content {
+            transform: translateY(-20px); 
+        }
+
+        .subject { 
+            font-weight: 700; 
+            color: #5b4f8c; 
+            font-size: 1em;
+            padding-bottom: 5px; 
+        }
+        
+        .time { 
+            font-weight: 600; 
+            color: #6a6a6a; 
+            font-size: 0.9em;
+            margin-top: 15px; 
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .timetable-entry:hover .time {
+            opacity: 1;
+        }
+
+        .timetable-entry > .subject, .timetable-entry > .time {
+            display: block; 
+            width: 100%;
+            text-align: left;
+        }
+
+
+        #noteInput { width: 100%; height: 80px; padding: 10px; border-radius: 12px; border: 1px solid #dcdcdc; margin-bottom: 10px; background: #fdfefe; resize: vertical; font-size: 0.95em; }
+        .notes button { width: 100%; padding: 10px 15px; border: none; border-radius: 10px; background: linear-gradient(45deg, #8e7cc3, #5b4f8c); color: white; cursor: pointer; transition: 0.3s; font-weight: 600; }
+        .notes button:hover { background: linear-gradient(45deg, #7d6bb8, #4a4070); box-shadow: 0 4px 10px rgba(91, 79, 140, 0.3); }
+        .notes button i { margin-right: 5px; }
+        .note-item { display: flex; align-items: center; margin: 15px 0; }
+        .note-number { min-width: 35px; height: 35px; border-radius: 50%; background: #6a62a0; color: white; font-weight: bold; display: flex; align-items: center; justify-content: center; margin-right: 15px; box-shadow: 1px 1px 4px rgba(0,0,0,0.15); font-size: 0.9em; }
+        .note-content { flex: 1; padding: 10px; background: #f5f8fc; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 1px 1px 5px rgba(0,0,0,0.08); font-size: 0.95em; }
+        .note-content .delete-btn { border: none; background: transparent; font-size: 1em; cursor: pointer; color: #ff8a8a; padding: 5px; border-radius: 5px; transition: color 0.2s, background 0.2s; }
+        .note-content .delete-btn:hover { color: #e60000; background: rgba(255, 0, 0, 0.1); }
+
+        .task-section { grid-column: 1 / span 1; }
+        .task-section h3 { margin-bottom: 20px; }
+        .task-card {
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            box-shadow: 3px 3px 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-weight: 500;
+            font-size: 0.95em;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .task-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        .task-text {
+            font-weight: 600;
+        }
+        .task-due-date {
+            font-size: 0.8em;
+            color: #7d73c2;
+            font-weight: 500;
+        }
+
+        .task-red { background: #ffe0e0; color: #cc4d4d; border-left: 5px solid #e67373; }
+        .task-green { background: #e0ffe0; color: #4d994d; border-left: 5px solid #73e673; }
+        .task-lavender { background: #f0edff; color: #6a5ca0; border-left: 5px solid #8c80c2; }
+        .task-card .task-text i { margin-right: 8px; }
+        .task-card .delete-btn { border: none; background: transparent; font-size: 1em; cursor: pointer; color: #9a9a9a; }
+        .task-card .delete-btn:hover { color: #ff6b6b; background: transparent; }
+        
+        #reminderModal {
+            display: none;
+            position: fixed;
+            z-index: 2000; 
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6); 
+            justify-content: center;
+            align-items: center;
+        }
+        .reminder-content {
+            background: linear-gradient(135deg, #fdfdfd, #e0e6ed);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            border: 3px solid #ff7e7e;
+        }
+        .reminder-content h3 {
+            color: #cc4d4d;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        .reminder-content p {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            color: #4a4a4a;
+        }
+        .reminder-content .reminder-task-details {
+            background: #fff0f0;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ff7e7e;
+            margin-bottom: 20px;
+            text-align: left;
+            font-weight: 500;
+        }
+        .reminder-content .reminder-task-details strong {
+            color: #3b306e;
+        }
+        .reminder-content button {
+            width: auto;
+            padding: 10px 25px;
+            background: #5b4f8c;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .reminder-content button:hover {
+            background: #4a4070;
+        }
+        
+        #darkModeToggle {
+            grid-column: 1 / span 2; 
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #6a62a0, #5b4f8c); 
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(91, 79, 140, 0.3);
+            transition: 0.3s;
+            margin-bottom: 30px;
+        }
+        #darkModeToggle:hover {
+            background: linear-gradient(45deg, #7d6bb8, #4a4070);
+            transform: scale(1.01);
+        }
+        #darkModeToggle i {
+            margin-right: 8px;
+        }
+        
+        /* DARK MODE STYLES */
+        body.dark-mode {
+            background: linear-gradient(135deg, #2c3e50, #34495e); 
+            color: #ecf0f1; 
+        }
+
+        body.dark-mode .sidebar {
+            background: rgba(44, 62, 80, 0.5); 
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 8px 0 25px rgba(0,0,0,0.3);
+        }
+
+        body.dark-mode .sidebar h2 {
+            color: #7d9fb2;
+            text-shadow: none;
+        }
+
+        body.dark-mode .sidebar ul li a {
+            background: rgba(52, 73, 94, 0.6);
+            color: #ecf0f1;
+        }
+
+        body.dark-mode .sidebar ul li a:hover {
+            background: rgba(52, 73, 94, 0.8);
+            color: #ecf0f1;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+        }
+
+        body.dark-mode .sidebar ul li a i {
+            color: #aebfd1;
+        }
+
+        body.dark-mode .card, body.dark-mode .notes, body.dark-mode .timetable {
+            background: #34495e; 
+            box-shadow: 8px 8px 25px rgba(0,0,0,0.5), -8px -8px 25px rgba(52, 73, 94, 0.3);
+            border: 1px solid #4a627a;
+            color: #ecf0f1;
+        }
+
+        body.dark-mode .card h3, body.dark-mode .notes h3, body.dark-mode .timetable h3 {
+            color: #aebfd1;
+        }
+        body.dark-mode .card h3 i, body.dark-mode .notes h3 i, body.dark-mode .timetable h3 i {
+            color: #aebfd1;
+        }
+
+        body.dark-mode #newsCard { background: linear-gradient(135deg, #4b6587, #6a89a8); }
+        body.dark-mode #newsCard h3, body.dark-mode #newsCard li { color: #ecf0f1; border-bottom-color: rgba(255, 255, 255, 0.1); }
+        body.dark-mode #newsHeadlines li i { color: #aebfd1; }
+        body.dark-mode #newsHeadlines li:hover { color: #fff; }
+
+        body.dark-mode #quoteCard { background: linear-gradient(135deg, #7a6a97, #9b89b8); }
+        body.dark-mode #quoteCard h3 { color: #ecf0f1; }
+        body.dark-mode #quoteCard p { color: #d0d6e1; }
+        body.dark-mode #quoteContent small { color: #c0c6d1; }
+
+        body.dark-mode #dateTimeCard { background: linear-gradient(135deg, #539d89, #74b4a0); }
+        body.dark-mode #dateTimeCard h3, body.dark-mode #currentTime, body.dark-mode #currentDate { color: #ecf0f1; }
+
+        body.dark-mode .timetable-entry { background: #4a627a; border: 1px solid #5a748c; box-shadow: inset 2px 2px 6px #2c3e50, inset -2px -2px 6px #4a627a; }
+        body.dark-mode .timetable-entry:hover { background: #5a748c; }
+        body.dark-mode .subject { color: #ecf0f1; }
+        body.dark-mode .time { color: #c0c6d1; }
+
+        body.dark-mode #noteInput { background: #2c3e50; border: 1px solid #4a627a; color: #ecf0f1; }
+        body.dark-mode .notes button { background: linear-gradient(45deg, #aebfd1, #7d9fb2); color: #2c3e50; }
+        body.dark-mode .notes button:hover { background: linear-gradient(45deg, #c0c6d1, #aebfd1); box-shadow: 0 4px 10px rgba(174, 191, 209, 0.3); }
+        body.dark-mode .note-number { background: #7d9fb2; }
+        body.dark-mode .note-content { background: #4a627a; color: #ecf0f1; box-shadow: 1px 1px 5px rgba(0,0,0,0.3); }
+        body.dark-mode .note-content .delete-btn { color: #ff8a8a; }
+
+        body.dark-mode .task-red { background: #5a3c3c; color: #ff8a8a; border-left: 5px solid #ff5252; }
+        body.dark-mode .task-green { background: #3c5a3c; color: #99ff99; border-left: 5px solid #66ff66; }
+        body.dark-mode .task-lavender { background: #3c3c5a; color: #aebfd1; border-left: 5px solid #8c80c2; }
+        body.dark-mode .task-due-date { color: #aebfd1; }
+
+        body.dark-mode .reminder-content {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            border: 3px solid #ff7e7e;
+        }
+        body.dark-mode .reminder-content p {
+            color: #ecf0f1;
+        }
+        body.dark-mode .reminder-task-details {
+            background: #4a3c3c;
+            border: 1px solid #ff7e7e;
+        }
+        body.dark-mode .reminder-content button {
+            background: #7d9fb2;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="reminderModal">
+        <div class="reminder-content">
+            <h3 id="reminderTitle"><i class="fas fa-bell"></i> Task Due Soon!</h3>
+            <div class="reminder-task-details">
+                <p><strong>Task:</strong> <span id="reminderTaskText"></span></p>
+                <p><strong>Due:</strong> <span id="reminderTaskDue"></span></p>
+            </div>
+            <p id="reminderMessage"></p>
+            <button onclick="dismissReminder()">Close Reminder (Dismiss for now)</button>
+        </div>
+    </div>
+
+
+    <div class="sidebar">
+        <h2><i class="fas fa-chalkboard-teacher"></i> Teacher Panel</h2>
+        <ul>
+            <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+            <li><a href="mail.html"><i class="fas fa-envelope"></i> Mail</a></li>
+            <li><a href="attendance.html"><i class="fas fa-chart-line"></i> Attendance</a></li>
+            <li><a href="task.html"><i class="fas fa-tasks"></i> Tasks</a></li>
+        </ul>
+        <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <div class="main-content">
+        <button id="darkModeToggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i> Toggle Dark Mode</button>
+        <div class="dashboard-grid">
+            
+            <div class="card" id="newsCard">
+                <h3><i class="fas fa-newspaper"></i> Top Educational News</h3>
+                <div id="newsHeadlines">
+                    <p>Loading headlines...</p>
+                </div>
+            </div>
+
+            <div class="card" id="quoteCard">
+                <h3><i class="fas fa-lightbulb"></i> Quote of the Day</h3>
+                <div id="quoteContent">
+                    <p>Loading quote...</p>
+                </div>
+            </div>
+
+            <div class="card" id="dateTimeCard">
+                <h3><i class="fas fa-clock"></i> Current Time</h3>
+                <div id="currentTime">--:--:--</div>
+                <div id="currentDate">-- --, ----</div>
+            </div>
+        </div>
+
+        <div class="main-task-area">
+            
+            <div class="task-section">
+                <div class="timetable">
+                    <h3><i class="fas fa-calendar-alt"></i> Today's Lectures</h3>
+                    <div id="timetableContainer">
+                        <div class="timetable-entry">
+                            <div class="timetable-entry-content">
+                                <span class="subject">WT</span>
+                                <span class="time">9:00 - 10:00</span>
+                            </div>
+                        </div>
+                        <div class="timetable-entry">
+                            <div class="timetable-entry-content">
+                                <span class="subject">JAVA</span>
+                                <span class="time">10:00 - 11:00</span>
+                            </div>
+                        </div>
+                        <div class="timetable-entry">
+                            <div class="timetable-entry-content">
+                                <span class="subject">ECN</span>
+                                <span class="time">11:00 - 12:00</span>
+                            </div>
+                        </div>
+                        <div class="timetable-entry">
+                            <div class="timetable-entry-content">
+                                <span class="subject">IKS</span>
+                                <span class="time">1:00 - 2:00</span>
+                            </div>
+                        </div>
+                        <div class="timetable-entry">
+                            <div class="timetable-entry-content">
+                                <span class="subject">MPC</span>
+                                <span class="time">2:00 - 3:00</span>
+                            </div>
+                        </div>
+                        <div class="timetable-entry">
+                            <div class="timetable-entry-content">
+                                <span class="subject">ES</span>
+                                <span class="time">3:00 - 4:00</span>
+                            </div>
+                        </div>
+                        <div class="timetable-entry">
+                            <div class="timetable-entry-content">
+                                <span class="subject">DS</span>
+                                <span class="time">4:00 - 5:00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timetable" style="margin-top: 30px;">
+                    <h3><i class="fas fa-list-check"></i> My Priority Tasks</h3>
+                    <div id="taskList">
+                        <p>Loading tasks...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="notes">
+                <h3><i class="fas fa-sticky-note"></i> My Quick Notes</h3>
+                <textarea id="noteInput" placeholder="Write your note here..."></textarea>
+                <button onclick="saveNote()"><i class="fas fa-plus"></i> Add Note</button>
+                <div id="noteList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const NEWS_API_KEY = '5e4784a562904aa387d080b9b91b89b9';
+        const QUOTE_API_ENDPOINT = 'https://api.quotable.io/random';
+        
+        function updateDateTime() {
+            const now = new Date();
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            
+            document.getElementById('currentTime').textContent = now.toLocaleTimeString('en-US', timeOptions);
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', dateOptions);
+        }
+        
+        async function fetchEducationalNews() {
+            const newsHeadlines = document.getElementById("newsHeadlines");
+            newsHeadlines.innerHTML = '<p style="text-align:center; color: #6a6a6a;">Fetching...</p>';
+            
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1000)); 
+                const mockNews = [
+                    "AI tools spark debate in curriculum planning",
+                    "New government grants announced for teacher training",
+                    "EdTech summit highlights personalized learning trends",
+                    "Survey: Teacher morale sees slight improvement post-lockdown"
+                ];
+
+                let newsHtml = '<ul>';
+                mockNews.forEach(headline => {
+                    newsHtml += `<li><i class="fas fa-arrow-right"></i> ${headline}</li>`;
+                });
+                newsHtml += '</ul>';
+
+                newsHeadlines.innerHTML = newsHtml;
+
+            } catch (error) {
+                console.error("Error fetching educational news:", error);
+                newsHeadlines.innerHTML = `<p style="text-align:center; color: #e60000;">Failed to load news. ${error.message}</p>`;
+            }
+        }
+
+        async function fetchMotivationalQuote() {
+            const quoteContent = document.getElementById("quoteContent");
+            quoteContent.innerHTML = '<p style="text-align:center; color: #8a8a8a;">Fetching...</p>';
+            
+            try {
+                await new Promise(resolve => setTimeout(resolve, 1500)); 
+                const mockQuote = "Education is not the filling of a pail, but the lighting of a fire.";
+                const mockAuthor = "W.B. Yeats";
+
+                quoteContent.innerHTML = `
+                    <p>"${mockQuote}"</p>
+                    <small>- ${mockAuthor}</small>
+                `;
+
+            } catch (error) {
+                console.error("Error fetching motivational quote:", error);
+                quoteContent.innerHTML = `<p style="text-align:center; color: #e60000;">Failed to load quote. ${error.message}</p>`;
+            }
+        }
+        
+        let activeReminderTaskIndex = -1;
+
+        function checkTaskReminders() {
+            const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); 
+            
+            for (let i = 0; i < tasks.length; i++) {
+                const task = tasks[i];
+                if (task.reminderDismissed && today.getTime() < new Date(task.dueDate).setHours(0,0,0,0)) continue; 
+
+                const dueMidnight = new Date(task.dueDate);
+                dueMidnight.setHours(0, 0, 0, 0);
+
+                const dayBefore = new Date(dueMidnight);
+                dayBefore.setDate(dayBefore.getDate() - 1);
+
+                let reminderMessage = null;
+                let reminderTitle = null;
+
+                if (today.getTime() === dayBefore.getTime() && !task.reminderDismissed) {
+                     reminderTitle = "Task Due Tomorrow!";
+                     reminderMessage = "This task is due soon. Please plan your time accordingly.";
+                }
+                
+                else if (today.getTime() === dueMidnight.getTime()) {
+                    if (task.reminderDismissed) {
+                        task.reminderDismissed = false; 
+                        localStorage.setItem("tasks", JSON.stringify(tasks));
+                    }
+                    if (!task.reminderDismissed) {
+                        reminderTitle = "TASK DUE TODAY!";
+                        reminderMessage = "The deadline for this task is today! Ensure completion.";
+                    }
+                } 
+                
+                else if (today.getTime() > dueMidnight.getTime()) {
+                    reminderTitle = "!!! TASK OVERDUE !!!";
+                    reminderMessage = "This task is past its due date. The reminder will persist.";
+                }
+
+                if (reminderMessage) {
+                    activeReminderTaskIndex = i;
+                    showReminderModal(task, reminderTitle, reminderMessage);
+                    return; 
+                }
+            }
+        }
+
+        function showReminderModal(task, title, message) {
+            document.getElementById('reminderTitle').innerHTML = `<i class="fas fa-bell"></i> ${title}`;
+            document.getElementById('reminderTaskText').textContent = task.text;
+            document.getElementById('reminderTaskDue').textContent = `${task.dueDate} at ${task.dueTime}`;
+            document.getElementById('reminderMessage').textContent = message;
+            
+            document.getElementById('reminderModal').style.display = 'flex';
+        }
+
+        function dismissReminder() {
+            if (activeReminderTaskIndex === -1) {
+                document.getElementById('reminderModal').style.display = 'none';
+                return;
+            }
+
+            const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+            
+            const task = tasks[activeReminderTaskIndex];
+            const dueMidnight = new Date(task.dueDate);
+            dueMidnight.setHours(0, 0, 0, 0);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (today.getTime() >= dueMidnight.getTime()) {
+                alert("This task is due today or overdue. The reminder will pop up again on your next login until the task is deleted.");
+            } else {
+                task.reminderDismissed = true;
+                localStorage.setItem("tasks", JSON.stringify(tasks));
+            }
+            
+            activeReminderTaskIndex = -1;
+            document.getElementById('reminderModal').style.display = 'none';
+        }
+
+
+        function loadNotes() {
+            const savedNotes = JSON.parse(localStorage.getItem("notes")) || [];
+            const noteList = document.getElementById("noteList");
+            if (!noteList) return;
+
+            noteList.innerHTML = "";
+            if (savedNotes.length === 0) {
+                noteList.innerHTML = "<p style='margin-top: 15px; color: #888;'>Start jotting down your thoughts!</p>";
+                return;
+            }
+
+            savedNotes.forEach((note, index) => {
+                const wrapper = document.createElement("div");
+                wrapper.classList.add("note-item");
+
+                const numDiv = document.createElement("div");
+                numDiv.classList.add("note-number");
+                numDiv.textContent = index + 1;
+
+                const contentDiv = document.createElement("div");
+                contentDiv.classList.add("note-content");
+
+                const noteText = document.createElement("span");
+                noteText.textContent = note;
+
+                const delBtn = document.createElement("button");
+                delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+                delBtn.classList.add("delete-btn");
+                delBtn.onclick = () => {
+                    savedNotes.splice(index, 1);
+                    localStorage.setItem("notes", JSON.stringify(savedNotes));
+                    loadNotes();
+                };
+
+                contentDiv.appendChild(noteText);
+                contentDiv.appendChild(delBtn);
+
+                wrapper.appendChild(numDiv);
+                wrapper.appendChild(contentDiv);
+                noteList.appendChild(wrapper);
+            });
+        }
+
+        function saveNote() {
+            const input = document.getElementById("noteInput");
+            const text = input.value.trim();
+            if (text !== "") {
+                const savedNotes = JSON.parse(localStorage.getItem("notes")) || [];
+                savedNotes.push(text);
+                localStorage.setItem("notes", JSON.stringify(savedNotes));
+                input.value = "";
+                loadNotes();
+            }
+        }
+
+        function loadTasks() {
+            const taskList = document.getElementById("taskList");
+            if (!taskList) return;
+            const tasks = (JSON.parse(localStorage.getItem("tasks")) || []).map(task => ({
+                ...task,
+                reminderDismissed: task.reminderDismissed === undefined ? false : task.reminderDismissed
+            }));
+
+            taskList.innerHTML = "";
+
+            if (tasks.length === 0) {
+                taskList.innerHTML = "<p style='color: #888; text-align: center; margin-top: 10px;'>No high-priority tasks. Good job!</p>";
+                return;
+            }
+            
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+
+
+            tasks.forEach((task, index) => {
+                const div = document.createElement("div");
+                div.classList.add("task-card", `task-${task.color}`); 
+
+                const header = document.createElement("div");
+                header.classList.add("task-header");
+
+                const textSpan = document.createElement("span");
+                textSpan.classList.add("task-text");
+                let icon = '';
+                if (task.color === 'red') icon = '<i class="fas fa-exclamation-triangle"></i>';
+                else if (task.color === 'green') icon = '<i class="fas fa-check-circle"></i>';
+                else icon = '<i class="fas fa-clipboard-list"></i>';
+                
+                textSpan.innerHTML = icon + task.text;
+
+                const delBtn = document.createElement("button");
+                delBtn.innerHTML = '<i class="fas fa-times"></i>';
+                delBtn.classList.add("delete-btn");
+                delBtn.onclick = () => {
+                    tasks.splice(index, 1);
+                    localStorage.setItem("tasks", JSON.stringify(tasks));
+                    loadTasks();
+                };
+                
+                header.appendChild(textSpan);
+                header.appendChild(delBtn);
+                div.appendChild(header);
+
+                const dueText = document.createElement("span");
+                dueText.classList.add("task-due-date");
+                dueText.innerHTML = `<i class="far fa-calendar-alt"></i> Due: ${task.dueDate} @ ${task.dueTime}`;
+                div.appendChild(dueText);
+
+                taskList.appendChild(div);
+            });
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+            document.getElementById('darkModeToggle').innerHTML = isDarkMode 
+                ? '<i class="fas fa-sun"></i> Toggle Light Mode'
+                : '<i class="fas fa-moon"></i> Toggle Dark Mode';
+        }
+
+        function loadDarkMode() {
+            const isDarkMode = localStorage.getItem('darkMode') === 'enabled';
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+            }
+             document.getElementById('darkModeToggle').innerHTML = isDarkMode 
+                ? '<i class="fas fa-sun"></i> Toggle Light Mode'
+                : '<i class="fas fa-moon"></i> Toggle Dark Mode';
+        }
+        
+        function logout() {
+            alert("Logging out...");
+            localStorage.removeItem("isLoggedIn");
+            localStorage.removeItem("darkMode"); 
+            window.location.href = "index.html";
+        }
+
+        window.onload = function() {
+            loadDarkMode();
+            loadNotes();
+            loadTasks();
+            fetchEducationalNews(); 
+            fetchMotivationalQuote(); 
+            
+            updateDateTime();
+            setInterval(updateDateTime, 1000); 
+
+            checkTaskReminders();
+        };
+    </script>
+</body>
+</html>
